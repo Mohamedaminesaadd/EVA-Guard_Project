@@ -1,9 +1,14 @@
 
+import os
 import argparse
+import logging
 
+from pathlib import Path
 from typing import Optional, Dict, Any, List
 
-from langchain_ollama import ChatOllama
+from dotenv import load_dotenv
+
+from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
 
 from knowledge_base.retrieval.retriever import KnowledgeRetriever
@@ -13,11 +18,13 @@ from knowledge_base.retrieval.retriever import KnowledgeRetriever
 # CONFIGURATION
 # =====================================
 
-LLM_MODEL = "qwen2.5:14b"
+LLM_MODEL = "deepseek-chat"
 
-OLLAMA_URL = "http://localhost:11434"
+DEEPSEEK_BASE_URL = "https://api.deepseek.com"
 
 DEFAULT_TOP_K = 5
+
+logger = logging.getLogger(__name__)
 
 
 # =====================================
@@ -29,27 +36,52 @@ class KnowledgeQueryEngine:
     def __init__(
         self,
         model: str = LLM_MODEL,
-        base_url: str = OLLAMA_URL,
-        top_k: int = DEFAULT_TOP_K
+        top_k: int = DEFAULT_TOP_K,
     ):
 
-        print("[INFO] Initializing EVA-Guard Query Engine...")
+        logger.info(
+            "Initializing EVA-Guard Query Engine with DeepSeek..."
+        )
 
         self.top_k = top_k
 
-        # 1. Initialize Retriever
+        # =================================
+        # LOAD ENVIRONMENT
+        # =================================
+
+        project_root = Path(__file__).resolve().parents[2]
+
+        load_dotenv(project_root / ".env")
+
+        api_key = os.getenv("token_deepseek")
+
+        if not api_key:
+            raise ValueError(
+                "token_deepseek not found in root .env file"
+            )
+
+        # =================================
+        # 1. INITIALIZE RETRIEVER
+        # =================================
 
         self.retriever = KnowledgeRetriever()
 
-        # 2. Initialize LLM
+        # =================================
+        # 2. INITIALIZE DEEPSEEK LLM
+        # =================================
 
-        self.llm = ChatOllama(
+        self.llm = ChatOpenAI(
             model=model,
-            base_url=base_url,
-            temperature=0.1
+            api_key=api_key,
+            base_url=DEEPSEEK_BASE_URL,
+            temperature=0.1,
+            max_retries=3,
+            timeout=60,
         )
 
-        # 3. Define Prompt
+        # =================================
+        # 3. DEFINE PROMPT
+        # =================================
 
         self.prompt = ChatPromptTemplate.from_messages([
 
@@ -99,7 +131,9 @@ Answer the question using the retrieved knowledge.
 
         ])
 
-        print("[OK] Query Engine initialized.")
+        logger.info(
+            "EVA-Guard Query Engine initialized with DeepSeek."
+        )
 
     # =====================================
     # CONTEXT BUILDER
@@ -167,13 +201,14 @@ Content:
         if number_of_results <= 0:
             raise ValueError("k must be positive.")
 
-        print("\n========== EVA-GUARD QUERY ==========")
+        logger.info("========== EVA-GUARD QUERY ==========")
+        logger.info("Question: %s", question)
 
-        print("Question:", question)
-
+        # =================================
         # STEP 1: RETRIEVAL
+        # =================================
 
-        print("\n[STEP 1] Retrieving documents...")
+        logger.info("Retrieving documents...")
 
         results = self.retriever.retrieve(
             query=question,
@@ -182,6 +217,10 @@ Content:
         )
 
         if not results:
+
+            logger.warning(
+                "No relevant documents retrieved."
+            )
 
             return {
                 "question": question,
@@ -194,21 +233,26 @@ Content:
                 "retrieved_documents": 0
             }
 
-        print(
-            f"[OK] Retrieved {len(results)} documents."
+        logger.info(
+            "Retrieved %s documents.",
+            len(results)
         )
 
+        # =================================
         # STEP 2: BUILD CONTEXT
-
-        print("\n[STEP 2] Building context...")
+        # =================================
 
         context = self._build_context(results)
 
-        print("[OK] Context prepared.")
+        logger.info("Context prepared.")
 
-        # STEP 3: GENERATE ANSWER
+        # =================================
+        # STEP 3: GENERATE ANSWER WITH DEEPSEEK
+        # =================================
 
-        print("\n[STEP 3] Generating answer with Qwen...")
+        logger.info(
+            "Generating answer using DeepSeek API..."
+        )
 
         messages = self.prompt.format_messages(
             question=question,
@@ -219,9 +263,11 @@ Content:
 
         answer = str(response.content)
 
-        print("[OK] Answer generated.")
+        logger.info("Answer generated successfully.")
 
+        # =================================
         # STEP 4: EXTRACT SOURCES
+        # =================================
 
         sources = []
 
@@ -242,7 +288,7 @@ Content:
 
                 "category": metadata.get("category"),
 
-                "distance": result["distance"]
+                "distance": result.get("distance")
 
             })
 
@@ -291,7 +337,7 @@ Content:
 
             print(
                 "Distance:",
-                f"{source['distance']:.4f}"
+                source["distance"]
             )
 
             print(

@@ -1,0 +1,238 @@
+{
+    "incident_id": "TEST-ORCH-001",
+    "node_id": "node1",
+    "attack_type": "RPC_FLOODING",
+    "investigation_status": "COMPLETED",
+    "final_verdict": "SUSPECTED",
+    "ml_prediction": "RPC_FLOODING",
+    "ml_confidence": 0.96,
+    "hypothesis": {
+        "schema_version": "1.0",
+        "incident_id": "TEST-ORCH-001",
+        "agent": "HYPOTHESIS_AGENT",
+        "attack_hypothesis": "RPC_FLOODING",
+        "reasoning": "MEASURED FACTS (from the supplied observation snapshot): geth_rpc_requests_per_sec = 1500; geth_rpc_latency_ms = 850; geth_rpc_failed_requests_total = 250; system_cpu_usage_percent = 85; system_tcp_established_connections = 450. The ML model predicts RPC_FLOODING with probability 0.96 (NORMAL 0.01, ECLIPSE 0.03). TECHNICAL INTERPRETATION: The observed pattern is qualitatively consistent with an RPC-layer denial-of-service scenario: a high RPC request rate (1500 req/s) coincides with elevated RPC latency (850 ms), a non-trivial count of failed RPC requests (250), high CPU utilization (85%), and a large number of established TCP connections (450). Per the retrieved DoERS reference [Source 1], [Source 3], RPC flooding is a DoS attack against JSON-RPC services that exhausts service capacity, and the reference explicitly identifies request rate, latency, failed requests, and network indicators as the relevant metric categories, with performance-anomaly detection as a mitigation direction. The retrieved documents, however, provide NO quantitative thresholds, baselines, or expected values for any of these metrics, and explicitly warn that their measurements (April 2020) are temporally stale. Therefore the observations are consistent with the hypothesis but do not by themselves prove an attack. LIMITATIONS: No historical baseline is available for any metric (expected_value is null for all five observations), so it is impossible to determine whether 1500 req/s, 850 ms, 250 failures, 85% CPU, or 450 connections are anomalous for this node. The failed-request count is a cumulative total (geth_rpc_failed_requests_total) without a time window, so its rate cannot be derived. No per-method, per-IP, or per-API-key breakdown is supplied, so the DoERS-relevant distinction between expensive methods (e.g., eth_call) and cheap methods cannot be assessed. No bandwidth or peer-level metrics are supplied, so the adjacent P2P amplification scenario [Source 2] cannot be evaluated. ALTERNATIVE EXPLANATIONS: legitimate traffic surge (dApp launch, market volatility, block-space demand spike), a misbehaving internal client or retry storm, a load test, or a different DoS variant. CONTRADICTING EVIDENCE: none of the supplied metrics is inconsistent with RPC flooding; however, none is specific to it either — the same pattern could arise from legitimate load. The ML confidence (0.96) is not treated as investigation confidence; the investigation confidence is moderate because the observations are internally coherent and directionally consistent with the hypothesis, but no baseline, no thresholds, and no method-level detail are available to confirm anomaly versus normal load.",
+        "supporting_evidence": [
+            {
+                "schema_version": "1.0",
+                "description": "High RPC request rate observed on the node; consistent with the request-rate spike category identified for RPC flooding in the retrieved DoERS reference. No baseline or threshold is available to confirm this is anomalous.",
+                "metric": "geth_rpc_requests_per_sec",
+                "observed_value": 1500,
+                "expected_value": null
+            },
+            {
+                "schema_version": "1.0",
+                "description": "Elevated RPC response latency; consistent with server-side saturation expected under RPC flooding. No baseline or threshold is available to confirm this is anomalous.",
+                "metric": "geth_rpc_latency_ms",
+                "observed_value": 850,
+                "expected_value": null
+            },
+            {
+                "schema_version": "1.0",
+                "description": "Non-trivial count of failed RPC requests; consistent with service degradation / load shedding under flooding. This is a cumulative total without a time window, so a failure rate cannot be derived, and no baseline is available.",
+                "metric": "geth_rpc_failed_requests_total",
+                "observed_value": 250,
+                "expected_value": null
+            },
+            {
+                "schema_version": "1.0",
+                "description": "High system CPU utilization; consistent with the node being computationally saturated, which is the expected effect of RPC flooding via expensive RPC methods. No baseline or threshold is available to confirm this is anomalous.",
+                "metric": "system_cpu_usage_percent",
+                "observed_value": 85,
+                "expected_value": null
+            },
+            {
+                "schema_version": "1.0",
+                "description": "Large number of established TCP connections; consistent with a high volume of concurrent RPC clients as would be expected during flooding. No baseline or threshold is available to confirm this is anomalous.",
+                "metric": "system_tcp_established_connections",
+                "observed_value": 450,
+                "expected_value": null
+            }
+        ],
+        "contradicting_evidence": [],
+        "alternative_explanations": [
+            "Legitimate traffic surge (e.g., dApp launch, market volatility, or block-space demand spike) producing high request rate, latency, CPU, and connection counts without any malicious intent.",
+            "A misbehaving internal client or retry storm generating excessive RPC calls, which would produce a similar metric signature but is not an external attack.",
+            "A planned or unplanned load test against the node's RPC endpoint.",
+            "A different DoS variant (e.g., P2P peer flooding or transaction propagation amplification per the adjacent amplification reference) that indirectly increases RPC load rather than direct RPC-layer flooding.",
+            "Resource contention on the host (e.g., co-located workloads) driving CPU to 85% and inflating latency independently of RPC request volume."
+        ],
+        "rag_sources": [
+            {
+                "schema_version": "1.0",
+                "source_id": "1",
+                "file_name": "REF_doers_ndss_2021.md",
+                "source": "/home/mohamed-amine/Downloads/EVA_ethereum/knowledge_base/documents/attacks/REF_doers_ndss_2021.md",
+                "category": "attacks",
+                "distance": 0.33056763
+            },
+            {
+                "schema_version": "1.0",
+                "source_id": "2",
+                "file_name": "REF_blockchain_amplification_2025.md",
+                "source": "/home/mohamed-amine/Downloads/EVA_ethereum/knowledge_base/documents/attacks/REF_blockchain_amplification_2025.md",
+                "category": "attacks",
+                "distance": 0.34589583
+            },
+            {
+                "schema_version": "1.0",
+                "source_id": "3",
+                "file_name": "REF_doers_ndss_2021.md",
+                "source": "/home/mohamed-amine/Downloads/EVA_ethereum/knowledge_base/documents/attacks/REF_doers_ndss_2021.md",
+                "category": "attacks",
+                "distance": 0.3748194
+            },
+            {
+                "schema_version": "1.0",
+                "source_id": "4",
+                "file_name": "REF_eclipse_post_merge_www_2026.md",
+                "source": "/home/mohamed-amine/Downloads/EVA_ethereum/knowledge_base/documents/attacks/REF_eclipse_post_merge_www_2026.md",
+                "category": "attacks",
+                "distance": 0.38391155
+            },
+            {
+                "schema_version": "1.0",
+                "source_id": "5",
+                "file_name": "REF_eth_eds_cose_2020.md",
+                "source": "/home/mohamed-amine/Downloads/EVA_ethereum/knowledge_base/documents/attacks/REF_eth_eds_cose_2020.md",
+                "category": "attacks",
+                "distance": 0.39432508
+            }
+        ],
+        "confidence": 0.55,
+        "status": "PENDING_CONFIRMATION"
+    },
+    "confirmation": {
+        "schema_version": "1.0",
+        "incident_id": "TEST-ORCH-001",
+        "agent": "CONFIRMATION_AGENT",
+        "verdict": "SUSPECTED",
+        "confidence": 0.4,
+        "supporting_evidence": [
+            {
+                "schema_version": "1.0",
+                "description": "High RPC request rate observed on the node; consistent with the request-rate spike category identified for RPC flooding in the retrieved DoERS reference. No baseline or threshold is available to confirm this is anomalous.",
+                "metric": "geth_rpc_requests_per_sec",
+                "observed_value": 1500,
+                "expected_value": null
+            },
+            {
+                "schema_version": "1.0",
+                "description": "Elevated RPC response latency; consistent with server-side saturation expected under RPC flooding. No baseline or threshold is available to confirm this is anomalous.",
+                "metric": "geth_rpc_latency_ms",
+                "observed_value": 850,
+                "expected_value": null
+            },
+            {
+                "schema_version": "1.0",
+                "description": "Non-trivial count of failed RPC requests; consistent with service degradation / load shedding under flooding. This is a cumulative total without a time window, so a failure rate cannot be derived, and no baseline is available.",
+                "metric": "geth_rpc_failed_requests_total",
+                "observed_value": 250,
+                "expected_value": null
+            },
+            {
+                "schema_version": "1.0",
+                "description": "High system CPU utilization; consistent with the node being computationally saturated, which is the expected effect of RPC flooding via expensive RPC methods. No baseline or threshold is available to confirm this is anomalous.",
+                "metric": "system_cpu_usage_percent",
+                "observed_value": 85,
+                "expected_value": null
+            },
+            {
+                "schema_version": "1.0",
+                "description": "Large number of established TCP connections; consistent with a high volume of concurrent RPC clients as would be expected during flooding. No baseline or threshold is available to confirm this is anomalous.",
+                "metric": "system_tcp_established_connections",
+                "observed_value": 450,
+                "expected_value": null
+            }
+        ],
+        "contradicting_evidence": [],
+        "alternative_explanations": [
+            "Legitimate traffic surge (e.g., dApp launch, market volatility, or block-space demand spike) producing high request rate, latency, CPU, and connection counts without any malicious intent.",
+            "A misbehaving internal client or retry storm generating excessive RPC calls, which would produce a similar metric signature but is not an external attack.",
+            "A planned or unplanned load test against the node's RPC endpoint.",
+            "A different DoS variant (e.g., P2P peer flooding or transaction propagation amplification per the adjacent amplification reference) that indirectly increases RPC load rather than direct RPC-layer flooding.",
+            "Resource contention on the host (e.g., co-located workloads) driving CPU to 85% and inflating latency independently of RPC request volume."
+        ],
+        "rag_sources": [
+            {
+                "schema_version": "1.0",
+                "source_id": "1",
+                "file_name": "REF_doers_ndss_2021.md",
+                "source": "/home/mohamed-amine/Downloads/EVA_ethereum/knowledge_base/documents/attacks/REF_doers_ndss_2021.md",
+                "category": "attacks",
+                "distance": 0.28251028
+            },
+            {
+                "schema_version": "1.0",
+                "source_id": "2",
+                "file_name": "REF_blockchain_amplification_2025.md",
+                "source": "/home/mohamed-amine/Downloads/EVA_ethereum/knowledge_base/documents/attacks/REF_blockchain_amplification_2025.md",
+                "category": "attacks",
+                "distance": 0.29681098
+            },
+            {
+                "schema_version": "1.0",
+                "source_id": "3",
+                "file_name": "REF_eclipse_detect_jnca_2026.md",
+                "source": "/home/mohamed-amine/Downloads/EVA_ethereum/knowledge_base/documents/attacks/REF_eclipse_detect_jnca_2026.md",
+                "category": "attacks",
+                "distance": 0.31678033
+            },
+            {
+                "schema_version": "1.0",
+                "source_id": "4",
+                "file_name": "REF_eth_eds_cose_2020.md",
+                "source": "/home/mohamed-amine/Downloads/EVA_ethereum/knowledge_base/documents/attacks/REF_eth_eds_cose_2020.md",
+                "category": "attacks",
+                "distance": 0.33539283
+            },
+            {
+                "schema_version": "1.0",
+                "source_id": "5",
+                "file_name": "REF_eclipse_post_merge_www_2026.md",
+                "source": "/home/mohamed-amine/Downloads/EVA_ethereum/knowledge_base/documents/attacks/REF_eclipse_post_merge_www_2026.md",
+                "category": "attacks",
+                "distance": 0.33894098
+            }
+        ],
+        "reasoning": "MEASURED FACTS (verified against the observation snapshot): geth_rpc_requests_per_sec = 1500; geth_rpc_latency_ms = 850; geth_rpc_failed_requests_total = 250; system_cpu_usage_percent = 85; system_tcp_established_connections = 450. All five evidence items supplied by the Hypothesis Agent match these observed values exactly, so evidence integrity is VALID. The ML prediction (RPC_FLOODING, 0.96) is recorded but is not treated as proof. INDEPENDENT EVALUATION: The observed pattern — high RPC request rate, elevated latency, a non-trivial failed-request count, high CPU, and many established TCP connections — is qualitatively consistent with an RPC-layer denial-of-service scenario, and the retrieved DoERS reference [Source 1] confirms RPC flooding is an in-scope attack category with rate_limiting and anomaly_detection as relevant mitigation directions. However, the retrieved documents provide NO quantitative thresholds, baselines, or expected values for any of these metrics, and [Source 1] carries an explicit temporal caveat (April 2020 measurements; provider protections have since changed). No historical baseline is available for any metric (expected_value is null for all five observations), so it is impossible to determine whether 1500 req/s, 850 ms, 250 failures, 85% CPU, or 450 connections are anomalous for this node. The failed-request count is a cumulative total without a time window, so a failure rate cannot be derived. No per-method, per-IP, or per-API-key breakdown is supplied, so the DoERS-relevant distinction between expensive and cheap methods cannot be assessed. No bandwidth or peer-level metrics are supplied, so the adjacent P2P amplification scenario [Source 2] cannot be evaluated. CONTRADICTING EVIDENCE: none of the supplied metrics is inconsistent with RPC flooding; however, none is specific to it either — the same pattern could arise from legitimate load. The ML confidence (0.96) is not treated as investigation confidence. CONCLUSION: The observations are internally coherent and directionally consistent with the hypothesis, but the absence of baselines, thresholds, and method-level detail means the evidence is insufficient to confirm an attack versus normal load. The independent assessment is therefore INCONCLUSIVE with PARTIAL evidence sufficiency and LOW decision reliability.",
+        "recommendations": [
+            "Establish a site-specific baseline for geth_rpc_requests_per_sec, geth_rpc_latency_ms, geth_rpc_failed_requests_total, system_cpu_usage_percent, and system_tcp_established_connections before setting any thresholds.",
+            "Obtain per-method, per-IP, and per-API-key RPC breakdowns to distinguish expensive-method targeting (e.g., eth_call, debug_*, eth_getLogs) from organic traffic.",
+            "Convert geth_rpc_failed_requests_total into a rate by sampling over a defined time window to derive a failure rate.",
+            "Correlate RPC-layer metrics with transport-layer indicators (connection churn, half-open connections, per-source fan-out) to assess source concentration and intent.",
+            "Exclude benign causes: check for dApp launches, market volatility events, retry storms, load-balancer misconfiguration, and scheduled load tests.",
+            "Consult the full DOERS/NDSS 2021 primary source for quantitative RPC flooding measurements, and re-validate against current provider protections given the April 2020 temporal caveat.",
+            "Escalate to the Orchestrator for the final deterministic verdict; do not treat the ML prediction or this assessment as confirmation of an attack."
+        ],
+        "status": "COMPLETED"
+    },
+    "error": null,
+    "history": [
+        {
+            "step": "HYPOTHESIS_AGENT",
+            "status": "SUCCESS",
+            "timestamp": "2026-11-29T11:22:53.628970+00:00",
+            "details": "Hypothesis generated successfully."
+        },
+        {
+            "step": "VALIDATE_HYPOTHESIS",
+            "status": "SUCCESS",
+            "timestamp": "2026-11-29T11:22:53.630517+00:00",
+            "details": "Hypothesis structure and incident consistency validated."
+        },
+        {
+            "step": "CONFIRMATION_AGENT",
+            "status": "SUCCESS",
+            "timestamp": "2026-11-29T11:23:08.412495+00:00",
+            "details": "Verdict: SUSPECTED"
+        },
+        {
+            "step": "EVALUATE_VERDICT",
+            "status": "SUCCESS",
+            "timestamp": "2026-11-29T11:23:08.415628+00:00",
+            "details": "Final verdict: SUSPECTED"
+        }
+    ],
+    "generated_at": "2026-11-29T11:23:08.417066+00:00"
+}

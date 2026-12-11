@@ -1,78 +1,98 @@
-
 [settings]
 request_timeout_secs = 3
 collection_interval_secs = 5
+
+
+# ==========================================
+# NODE 01
+# ==========================================
 
 [[nodes]]
 id = "node-01"
 
 [nodes.geth]
-rpc_url = "http://127.0.0.1:32769"
-metrics_url = "http://127.0.0.1:32772/debug/metrics/prometheus"
+rpc_url = "http://127.0.0.1:32856"
+metrics_url = "http://127.0.0.1:32859/debug/metrics/prometheus"
 
 [nodes.beacon]
-api_url = "http://127.0.0.1:32794"
-metrics_url = "http://127.0.0.1:32795/metrics"
+api_url = "http://127.0.0.1:32876"
+metrics_url = "http://127.0.0.1:32877/metrics"
 
 [nodes.validator]
-metrics_url = "http://127.0.0.1:32811/metrics"
+metrics_url = "http://127.0.0.1:32891/metrics"
 
+
+# ==========================================
+# NODE 02
+# ==========================================
 
 [[nodes]]
 id = "node-02"
 
 [nodes.geth]
-rpc_url = "http://127.0.0.1:32779"
-metrics_url = "http://127.0.0.1:32782/debug/metrics/prometheus"
+rpc_url = "http://127.0.0.1:32860"
+metrics_url = "http://127.0.0.1:32863/debug/metrics/prometheus"
 
 [nodes.beacon]
-api_url = "http://127.0.0.1:32806"
-metrics_url = "http://127.0.0.1:32807/metrics"
+api_url = "http://127.0.0.1:32888"
+metrics_url = "http://127.0.0.1:32889/metrics"
 
 [nodes.validator]
-metrics_url = "http://127.0.0.1:32812/metrics"
+metrics_url = "http://127.0.0.1:32892/metrics"
 
+
+# ==========================================
+# NODE 03
+# ==========================================
 
 [[nodes]]
 id = "node-03"
 
 [nodes.geth]
-rpc_url = "http://127.0.0.1:32784"
-metrics_url = "http://127.0.0.1:32787/debug/metrics/prometheus"
+rpc_url = "http://127.0.0.1:32864"
+metrics_url = "http://127.0.0.1:32867/debug/metrics/prometheus"
 
 [nodes.beacon]
-api_url = "http://127.0.0.1:32800"
-metrics_url = "http://127.0.0.1:32801/metrics"
+api_url = "http://127.0.0.1:32885"
+metrics_url = "http://127.0.0.1:32886/metrics"
 
 [nodes.validator]
-metrics_url = "http://127.0.0.1:32809/metrics"
+metrics_url = "http://127.0.0.1:32895/metrics"
 
+
+# ==========================================
+# NODE 04
+# ==========================================
 
 [[nodes]]
 id = "node-04"
 
 [nodes.geth]
-rpc_url = "http://127.0.0.1:32774"
-metrics_url = "http://127.0.0.1:32777/debug/metrics/prometheus"
+rpc_url = "http://127.0.0.1:32868"
+metrics_url = "http://127.0.0.1:32871/debug/metrics/prometheus"
 
 [nodes.beacon]
-api_url = "http://127.0.0.1:32797"
-metrics_url = "http://127.0.0.1:32798/metrics"
+api_url = "http://127.0.0.1:32879"
+metrics_url = "http://127.0.0.1:32880/metrics"
 
 [nodes.validator]
-metrics_url = "http://127.0.0.1:32813/metrics"
+metrics_url = "http://127.0.0.1:32893/metrics"
 
+
+# ==========================================
+# NODE 05
+# ==========================================
 
 [[nodes]]
 id = "node-05"
 
 [nodes.geth]
-rpc_url = "http://127.0.0.1:32789"
-metrics_url = "http://127.0.0.1:32792/debug/metrics/prometheus"
+rpc_url = "http://127.0.0.1:32872"
+metrics_url = "http://127.0.0.1:32875/debug/metrics/prometheus"
 
 [nodes.beacon]
-api_url = "http://127.0.0.1:32803"
-metrics_url = "http://127.0.0.1:32804/metrics"
+api_url = "http://127.0.0.1:32882"
+metrics_url = "http://127.0.0.1:32883/metrics"
 
 [nodes.validator]
-metrics_url = "http://127.0.0.1:32810/metrics"
+metrics_url = "http://127.0.0.1:32894/metrics"

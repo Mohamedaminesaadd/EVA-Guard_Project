@@ -13,7 +13,7 @@ import { LiveIndicatorComponent } from '../../shared/components/live-indicator/l
 import { StateComponent } from '../../shared/components/states/states';
 import { StatusBadgeComponent } from '../../shared/components/status-badge/status-badge';
 import { AgoPipe, DateTimePipe } from '../../shared/pipes/format.pipes';
-import { AgentAssessmentComponent } from './agent-assessment';
+import { AgentAssessmentComponent, AgentRunStatus, agentRunStatus } from './agent-assessment';
 
 @Component({
   selector: 'app-incident-detail-page',
@@ -127,20 +127,28 @@ import { AgentAssessmentComponent } from './agent-assessment';
               <span>Investigation report unavailable: {{ reportRes().error?.message }}</span>
             </div>
           }
-          <app-agent-assessment
-            title="Hypothesis Agent"
-            subtitle="Investigates the ML detection with RAG"
-            icon="scan-search"
-            [a]="report()?.hypothesis ?? null"
-            [emptyText]="pendingText()"
-          />
-          <app-agent-assessment
-            title="Confirmation Agent"
-            subtitle="Independently evaluates the hypothesis"
-            icon="shield-check"
-            [a]="report()?.confirmation ?? null"
-            [emptyText]="pendingText()"
-          />
+          <section class="card ai-thread" aria-label="Agent responses">
+            <app-agent-assessment
+              title="Hypothesis Agent"
+              subtitle="Preliminary investigation with RAG"
+              icon="scan-search"
+              [a]="report()?.hypothesis ?? null"
+              [emptyText]="pendingText()"
+              [incidentId]="i.incident_id"
+              [nodeId]="i.node_id"
+              [runStatus]="hypothesisRun()"
+            />
+            <app-agent-assessment
+              title="Confirmation Agent"
+              subtitle="Independent evidence assessment"
+              icon="shield-check"
+              [a]="report()?.confirmation ?? null"
+              [emptyText]="pendingText()"
+              [incidentId]="i.incident_id"
+              [nodeId]="i.node_id"
+              [runStatus]="confirmationRun()"
+            />
+          </section>
 
           @if (i.observation_snapshot) {
             <details class="card snapshot">
@@ -160,6 +168,7 @@ import { AgentAssessmentComponent } from './agent-assessment';
     .eyebrow { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--eg-text-2); }
     .steps { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
     .steps li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .ai-thread > app-agent-assessment + app-agent-assessment { border-top: 1px solid var(--eg-border); }
     .snapshot summary { cursor: pointer; list-style: none; }
     .snapshot pre { margin: 0; padding: 12px 16px; max-height: 420px; overflow: auto; font-size: 11.5px; border-top: 1px solid var(--eg-border); }
   `,
@@ -201,6 +210,14 @@ export class IncidentDetailPage {
         return 'warning';
     }
   });
+
+  private readonly investigationState = computed(() => this.report()?.investigation_status ?? this.incident()?.investigation_status);
+
+  readonly hypothesisRun = computed<AgentRunStatus>(() => agentRunStatus(!!this.report()?.hypothesis, this.investigationState(), true));
+
+  readonly confirmationRun = computed<AgentRunStatus>(() =>
+    agentRunStatus(!!this.report()?.confirmation, this.investigationState(), !!this.report()?.hypothesis),
+  );
 
   readonly pendingText = computed(() => {
     const state = this.report()?.investigation_status ?? this.incident()?.investigation_status;

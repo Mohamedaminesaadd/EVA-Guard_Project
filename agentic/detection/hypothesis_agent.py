@@ -11,8 +11,6 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import PydanticOutputParser
 from langchain_openai import ChatOpenAI
 
-from langchain_ollama import ChatOllama
-
 from knowledge_base.retrieval.query_engine import KnowledgeQueryEngine
 
 from agentic.schemas import (
@@ -36,9 +34,7 @@ class HypothesisAgent:
     def __init__(
         self,
         model: str = "deepseek-chat",
-        base_url: str = "http://localhost:11434",
-        top_k: int = 5,
-        rag_model: str = "qwen2.5:14b"
+        top_k: int = 5
     ):
 
         logger.info("Initializing Hypothesis Agent with DeepSeek")
@@ -72,16 +68,10 @@ class HypothesisAgent:
         )
 
         # ==========================================
-        # RAG
+        # LOCAL RAG RETRIEVAL + DEEPSEEK QUERY ENGINE
         # ==========================================
 
-        # Keep the existing RAG implementation.
-        # Its internal LLM remains Ollama until
-        # query_engine.py is migrated separately.
-
         self.rag = KnowledgeQueryEngine(
-            model=rag_model,
-            base_url=base_url,
             top_k=top_k
         )
 
